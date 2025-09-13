@@ -464,26 +464,33 @@ const getRiskEmoji = (riskLevel) => {
 // Load ElevenLabs voice widget
 useEffect(() => {
     const loadVoiceWidget = () => {
-        if (!document.querySelector('script[src*="elevenlabs"]')) {
+        if (!document.querySelector('script[src*="convai-widget-embed"]')) {
             const script = document.createElement('script');
             script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
             script.async = true;
             script.type = 'text/javascript';
             script.onload = () => {
-                console.log('ElevenLabs script loaded');
-                setIsVoiceWidgetLoaded(true);
+                console.log('ElevenLabs script loaded successfully');
+                setTimeout(() => {
+                    setIsVoiceWidgetLoaded(true);
+                    console.log('ElevenLabs widget ready');
+                }, 1000);
             };
-            script.onerror = () => {
-                console.error('Failed to load ElevenLabs script');
+            script.onerror = (error) => {
+                console.error('Failed to load ElevenLabs script:', error);
                 setIsVoiceWidgetLoaded(false);
             };
             document.head.appendChild(script);
         } else {
+            console.log('ElevenLabs script already loaded');
             setIsVoiceWidgetLoaded(true);
         }
     };
-    loadVoiceWidget();
-}, []);
+    
+    if (isVoiceMode) {
+        loadVoiceWidget();
+    }
+}, [isVoiceMode]);
 
 const toggleVoiceMode = () => {
     setIsVoiceMode(!isVoiceMode);
@@ -543,18 +550,40 @@ return (
             </div>
             
             {/* ElevenLabs ConvAI Widget */}
-            <div className="voice-widget-container" style={{ minHeight: '400px', width: '100%' }}>
+            <div className="voice-widget-container flex justify-center items-center" style={{ minHeight: '400px', width: '100%' }}>
                 {isVoiceWidgetLoaded ? (
-                    <div 
-                        dangerouslySetInnerHTML={{
-                            __html: '<elevenlabs-convai agent-id="agent_2601k4zg8j31fc0s31v13t52yf1n"></elevenlabs-convai>'
-                        }}
-                    />
+                    <div className="flex flex-col items-center justify-center w-full max-w-md">
+                        <div className="flex justify-center items-center w-full">
+                            <div 
+                                dangerouslySetInnerHTML={{
+                                    __html: '<elevenlabs-convai agent-id="agent_2601k4zg8j31fc0s31v13t52yf1n"></elevenlabs-convai>'
+                                }}
+                                style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}
+                            />
+                        </div>
+                        <div className="mt-6 text-center">
+                            <p className="text-green-200 text-sm mb-2">
+                                🎤 Click the microphone button above to start talking
+                            </p>
+                            <p className="text-green-300/70 text-xs mb-2">
+                                Make sure to allow microphone permissions when prompted
+                            </p>
+                            <button 
+                                onClick={() => window.open('https://elevenlabs.io/convai/agent_2601k4zg8j31fc0s31v13t52yf1n', '_blank')}
+                                className="text-green-400 hover:text-green-300 text-xs underline"
+                            >
+                                Test agent directly on ElevenLabs →
+                            </button>
+                        </div>
+                    </div>
                 ) : (
                     <div className="flex items-center justify-center h-64">
                         <div className="text-center">
                             <div className="w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                             <p className="text-green-300">Loading voice interface...</p>
+                            <p className="text-green-200/70 text-xs mt-2">
+                                If this takes too long, try refreshing the page
+                            </p>
                         </div>
                     </div>
                 )}
@@ -708,7 +737,7 @@ return (
         {games.map((game, index) => (
         <div 
             key={index} 
-            className={`bg-gradient-to-br ${game.color} rounded-3xl p-6 cursor-pointer transform hover:scale-105 transition-all duration-300 shadow-xl group border border-green-400/30`}
+            className={`bg-gradient-to-br ${game.color}/20 backdrop-blur-md rounded-3xl p-6 cursor-pointer transform hover:scale-105 transition-all duration-300 shadow-xl group border border-green-400/30 hover:border-green-300/50`}
             onClick={() => game.component ? setActiveGame(game) : null}
         >
             <div className="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">
@@ -716,7 +745,7 @@ return (
             </div>
             <h3 className="text-lg font-bold text-white mb-2">{game.title}</h3>
             <p className="text-green-50/90 text-sm mb-4 leading-relaxed">{game.description}</p>
-            <button className="bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-xl text-sm transition-all duration-300 transform hover:scale-105 font-medium">
+            <button className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-6 py-3 rounded-xl text-sm transition-all duration-300 transform hover:scale-105 font-medium border border-white/20 hover:border-white/30">
             {game.component ? 'Play Now' : 'Coming Soon'}
             </button>
         </div>

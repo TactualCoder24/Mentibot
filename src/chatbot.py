@@ -34,11 +34,16 @@ class CompanionBot:
                  checkin_interval_seconds=60 * 60 * 4,
                  problem_phase_limit=4,
                  wrap_up_threshold=35):
-        # --- Azure OpenAI (hardcoded per user request) ---
-        self.endpoint = "https://ai-larcaihub421394595254.openai.azure.com/"
-        self.deployment = "gpt-4o"
-        self.subscription_key = "NwzvjeBmvkMdR90r1KrCCzd0iXSK7qRhRa3GZ3wauMxn6yI8XBWoJQQJ99BCAC77bzfXJ3w3AAAAACOG2AAR"
-        self.api_version = "2024-12-01-preview"
+        # Load environment variables
+        from dotenv import load_dotenv
+        import os
+        load_dotenv()
+        
+        # Get Azure OpenAI configuration from environment variables
+        self.endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "")
+        self.deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-4o")
+        self.subscription_key = os.getenv("AZURE_OPENAI_API_KEY", "")
+        self.api_version = os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview")
 
         # Init client if available
         try:
